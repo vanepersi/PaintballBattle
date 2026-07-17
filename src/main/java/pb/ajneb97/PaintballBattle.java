@@ -89,6 +89,7 @@ public class PaintballBattle extends JavaPlugin {
 	private ConexionDatabase conexionDatabase;
 	
 	public static ServerVersion serverVersion;
+	private boolean fullyEnabled = false;
 	
 	
 	@SuppressWarnings("unused")
@@ -133,13 +134,14 @@ public class PaintballBattle extends JavaPlugin {
 	   }
 	   
 	   Checks.checkearYModificar(this, primeraVez);
+	   fullyEnabled = true;
 	   Bukkit.getConsoleSender().sendMessage(prefix+ChatColor.YELLOW + "Has been enabled! " + ChatColor.WHITE + "Version: " + version);
 	   Bukkit.getConsoleSender().sendMessage(prefix+ChatColor.YELLOW + "Thanks for using my plugin!  " + ChatColor.WHITE + "~Ajneb97");
 	   updateChecker();
 	}
 
 	public void onDisable(){
-		if(partidas != null) {
+		if(fullyEnabled && partidas != null) {
 			for(int i=0;i<partidas.size();i++) {
 				if(!partidas.get(i).getEstado().equals(EstadoPartida.DESACTIVADA)) {
 					PartidaManager.finalizarPartida(partidas.get(i),this,true,null);
@@ -147,10 +149,10 @@ public class PaintballBattle extends JavaPlugin {
 			}
 			guardarPartidas();
 		}
-		if(configPlayers != null) {
+		if(fullyEnabled && configPlayers != null) {
 			guardarJugadores();
 		}
-		if(topHologramas != null) {
+		if(fullyEnabled && topHologramas != null) {
 			guardarTopHologramas();
 		}
 		
@@ -306,8 +308,8 @@ public class PaintballBattle extends JavaPlugin {
 	}
 	
 	public void cargarPartidas() {
-		  this.partidas = new ArrayList<Partida>();
 		  FileConfiguration arenas = getArenas();
+		  this.partidas = new ArrayList<Partida>();
 		  if(arenas.contains("Arenas")) {
 			  for(String key : arenas.getConfigurationSection("Arenas").getKeys(false)) {
 				  int min_players = Integer.valueOf(arenas.getString("Arenas."+key+".min_players"));
@@ -466,15 +468,15 @@ public class PaintballBattle extends JavaPlugin {
 		    }
 		    arenas = YamlConfiguration.loadConfiguration(arenasFile);
 
-		    Reader defConfigStream;
-			try {
-				defConfigStream = new InputStreamReader(this.getResource("arenas.yml"), "UTF8");
-				if (defConfigStream != null) {
-			        YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
-			        arenas.setDefaults(defConfig);
-			    }
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
+		    java.io.InputStream defStream = this.getResource("arenas.yml");
+			if (defStream != null) {
+				try {
+					Reader defConfigStream = new InputStreamReader(defStream, "UTF8");
+					YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
+					arenas.setDefaults(defConfig);
+				} catch (UnsupportedEncodingException e) {
+					e.printStackTrace();
+				}
 			}	    
 		}
 	  
@@ -516,15 +518,15 @@ public class PaintballBattle extends JavaPlugin {
 				shopFile = new File(getDataFolder(), "shop.yml");
 			}
 			shop = YamlConfiguration.loadConfiguration(shopFile);
-			Reader defConfigStream;
-			try {
-				defConfigStream = new InputStreamReader(this.getResource("shop.yml"), "UTF8");
-				if (defConfigStream != null) {
-				     YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
-				     shop.setDefaults(defConfig);
+			java.io.InputStream defStream = this.getResource("shop.yml");
+			if (defStream != null) {
+				try {
+					Reader defConfigStream = new InputStreamReader(defStream, "UTF8");
+					YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
+					shop.setDefaults(defConfig);
+				} catch (UnsupportedEncodingException e) {
+					e.printStackTrace();
 				}
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
 			}	    
 		}
 	  
@@ -557,15 +559,15 @@ public class PaintballBattle extends JavaPlugin {
 			    messagesFile = new File(getDataFolder(), "messages.yml");
 			}
 			messages = YamlConfiguration.loadConfiguration(messagesFile);
-			Reader defConfigStream;
-			try {
-				defConfigStream = new InputStreamReader(this.getResource("messages.yml"), "UTF8");
-				if (defConfigStream != null) {
-				     YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
-				     messages.setDefaults(defConfig);
+			java.io.InputStream defStream = this.getResource("messages.yml");
+			if (defStream != null) {
+				try {
+					Reader defConfigStream = new InputStreamReader(defStream, "UTF8");
+					YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
+					messages.setDefaults(defConfig);
+				} catch (UnsupportedEncodingException e) {
+					e.printStackTrace();
 				}
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
 			}	    
 		}
 	
@@ -772,16 +774,16 @@ public class PaintballBattle extends JavaPlugin {
 			    }
 			    holograms = YamlConfiguration.loadConfiguration(hologramsFile);
 
-			    Reader defConfigStream;
+			    java.io.InputStream defStream = this.getResource("holograms.yml");
+			if (defStream != null) {
 				try {
-					defConfigStream = new InputStreamReader(this.getResource("holograms.yml"), "UTF8");
-					if (defConfigStream != null) {
-				        YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
-				        holograms.setDefaults(defConfig);
-				    }
+					Reader defConfigStream = new InputStreamReader(defStream, "UTF8");
+					YamlConfiguration defConfig = YamlConfiguration.loadConfiguration(defConfigStream);
+					holograms.setDefaults(defConfig);
 				} catch (UnsupportedEncodingException e) {
 					e.printStackTrace();
-				}	    
+				}
+			}	    
 			}
 		  
 		  public void agregarTopHolograma(TopHologram topHologram) {
